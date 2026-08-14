@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestor Escolar — Painel de Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ BASE ============ */
+:root{
+  --verde-950:#08201A; --verde-900:#0C2E24; --verde-800:#11402F;
+  --verde-700:#175A41; --verde-600:#1E7353;
+  --lapis:#F5B61F; --lapis-2:#FFCE4F;
+  --papel:#F5F2E8; --cartao:#FFFDF7; --linha:#E4DECB;
+  --tinta:#1C2A24; --suave:#63705F;
+  --perigo:#C2453A;
+  --titulo:'Bricolage Grotesque',sans-serif;
+  --corpo:'Karla',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+  --sombra:0 1px 2px rgba(23,37,31,.05),0 10px 26px -14px rgba(23,37,31,.20);
+  --raio:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--corpo);color:var(--tinta);background:var(--papel);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+::selection{background:var(--lapis);color:#2B2000}
+:focus-visible{outline:3px solid rgba(245,182,31,.55);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#CDC5A9;border-radius:99px}
+.oculto{display:none!important}
+.ico-slot{display:inline-flex;line-height:0}
+
+/* ============ LAYOUT ============ */
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.coluna{min-width:0;background:
+  repeating-linear-gradient(0deg,transparent 0 31px,rgba(28,42,36,.045) 31px 32px),
+  repeating-linear-gradient(90deg,transparent 0 31px,rgba(28,42,36,.035) 31px 32px),
+  var(--papel)}
+
+/* ---- Sidebar ---- */
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px;
+  padding:22px 14px;color:#E9E4D2;border-right:1px solid rgba(0,0,0,.25);background:
+  radial-gradient(120% 60% at 100% 0%,rgba(255,255,255,.06),transparent 55%),
+  radial-gradient(80% 50% at 0% 100%,rgba(245,182,31,.08),transparent 55%),
+  var(--verde-900)}
+.marca{display:flex;gap:12px;align-items:center;padding:2px 8px}
+.marca-icone{flex:none;width:44px;height:44px;border-radius:12px;background:var(--lapis);
+  display:grid;place-items:center;color:#3A2C00;box-shadow:0 3px 0 #B98A0B}
+.marca-icone svg{width:24px;height:24px}
+.marca strong{display:block;font:800 18px/1 var(--titulo);color:#fff;letter-spacing:-.01em}
+.marca span{font:600 9.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#9DB3A2}
+.menu{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.menu button{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;
+  background:transparent;color:#B9C6B4;font:700 14px var(--corpo);border-radius:10px;
+  transition:.18s;text-align:left;width:100%}
+.menu button svg{width:19px;height:19px;flex:none}
+.menu button:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+.menu button.on{background:rgba(245,182,31,.14);color:#FFE9A8}
+.menu button.on::before{content:'';position:absolute;left:-14px;top:9px;bottom:9px;width:4px;
+  border-radius:0 4px 4px 0;background:var(--lapis)}
+.contador-menu{margin-left:auto;font:600 11px var(--mono);background:rgba(255,255,255,.13);
+  padding:2px 8px;border-radius:99px}
+.lado-ano{margin-top:auto;background:rgba(255,255,255,.06);border:1px dashed rgba(245,182,31,.45);
+  border-radius:12px;padding:12px 14px;font-size:12px;color:#AFC3B0}
+.lado-ano b{display:block;font:700 14px var(--titulo);color:#FFE9A8;margin-bottom:2px}
+.lado-ano em{display:block;font-style:italic;margin-top:5px;color:#8FA795;font-size:11px}
+
+/* ---- Topbar ---- */
+.topo{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  gap:14px;padding:14px 28px;background:rgba(245,242,232,.92);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--linha)}
+.topo h1{font:700 22px/1.15 var(--titulo);letter-spacing:-.01em}
+.data-hoje{font:500 12px var(--mono);color:var(--suave)}
+.topo-dir{display:flex;align-items:center;gap:12px}
+.avatar-adm{flex:none;width:38px;height:38px;border-radius:50%;background:var(--verde-700);color:#F2EDD9;
+  display:grid;place-items:center;font:700 12px var(--mono);border:2px solid var(--lapis)}
+
+/* ---- Conteúdo / páginas ---- */
+.conteudo{padding:26px 28px 90px;max-width:1180px;margin:0 auto;width:100%}
+.pagina{display:none}
+.pagina.ativa{display:block}
+.pagina.ativa>*{animation:subir .45s cubic-bezier(.22,.9,.3,1) both}
+.pagina.ativa>*:nth-child(2){animation-delay:.06s}
+.pagina.ativa>*:nth-child(3){animation-delay:.12s}
+.pagina.ativa>*:nth-child(4){animation-delay:.18s}
+.pagina.ativa>*:nth-child(5){animation-delay:.24s}
+@keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---- Quadro-negro (boas-vindas) ---- */
+.quadro{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:20px;align-items:center;
+  justify-content:space-between;padding:26px 30px;border-radius:16px;color:#F2EEDF;
+  border:1px solid #0A241B;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 34px -18px rgba(12,42,33,.7);
+  background:radial-gradient(90% 130% at 85% -10%,rgba(245,182,31,.14),transparent 55%),
+  radial-gradient(60% 100% at 8% 115%,rgba(255,255,255,.06),transparent 60%),
+  linear-gradient(160deg,#133E30,#0C2A21)}
+.quadro::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:screen;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px);background-size:26px 26px}
+.quadro-tag{display:inline-flex;gap:8px;align-items:center;font:600 11px var(--mono);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--lapis);
+  border:1px solid rgba(245,182,31,.5);padding:5px 13px;border-radius:99px;margin-bottom:12px}
+.quadro h2{font:800 clamp(26px,3.4vw,40px)/1.05 var(--titulo);letter-spacing:-.02em}
+.quadro p{margin-top:9px;color:#C8D3C0;max-width:540px;font-size:15px}
+.rabisco{display:block;margin-top:12px}
+.quadro-acoes{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+
+/* ---- Cartões de estatística ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.stat{position:relative;overflow:hidden;background:var(--cartao);border:1px solid var(--linha);
+  border-radius:var(--raio);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;
+  box-shadow:var(--sombra);transition:transform .2s,box-shadow .2s}
+.stat::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc,var(--lapis))}
+.stat:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(23,37,31,.3)}
+.stat-icone{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+  color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,white)}
+.stat-icone svg{width:21px;height:21px}
+.stat small{font:600 10.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--suave)}
+.stat .num{font:700 30px/1.05 var(--titulo);letter-spacing:-.02em;margin-top:3px}
+.stat .nota{font-size:12px;color:var(--suave);margin-top:3px}
+
+/* ---- Cartões genéricos ---- */
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra)}
+.cartao>header{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:15px 18px;border-bottom:1px solid var(--linha)}
+.cartao>header h3{font:700 16.5px var(--titulo)}
+.cartao .miolo{padding:16px 18px}
+.duo{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:16px}
+.selo-mini{font:600 11px var(--mono);color:var(--suave);background:#F3EFE0;padding:4px 11px;border-radius:99px}
+.sub-titulo{font:700 20px var(--titulo)}
+.sub-txt{color:var(--suave);font-size:13px;margin-top:2px}
+
+/* ---- Gráfico de barras ---- */
+.barra-linha{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.barra-linha:last-child{margin-bottom:0}
+.barra-rot{font:600 12px var(--mono);color:var(--suave);text-align:right;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.barra-trilho{position:relative;height:22px;background:#EFEAD8;border-radius:6px;overflow:hidden}
+.barra-trilho i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;
+  background:linear-gradient(90deg,var(--verde-600),var(--verde-800));
+  transition:width .9s cubic-bezier(.22,.9,.3,1)}
+.barra-trilho b{position:absolute;right:8px;top:50%;translate:0 -50%;font:600 11px var(--mono);color:#41503F}
+
+/* ---- Atividades ---- */
+.atividades{list-style:none}
+.atividades li{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--linha);align-items:flex-start}
+.atividades li:last-child{border-bottom:none}
+.ativ-ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  font:700 10px var(--mono);color:#fff;background:var(--ac,#374151)}
+.atividades p{font-size:13.5px}
+.atividades time{font:500 11px var(--mono);color:var(--suave)}
+
+/* ---- Aniversariantes ---- */
+.aniv{display:flex;flex-wrap:wrap;gap:10px}
+.aniv-item{display:flex;align-items:center;gap:10px;border:1px solid var(--linha);background:#FFFDF2;
+  border-radius:99px;padding:6px 16px 6px 6px;font-size:13px;transition:.15s}
+.aniv-item:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
+.aniv-item b{font-weight:700}
+.aniv-item small{color:var(--suave);font-family:var(--mono);font-size:11px}
+
+/* ---- Barra de lista (busca / filtros) ---- */
+.barra-lista{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.busca{position:relative;flex:1;min-width:220px;max-width:380px}
+.busca .ico-slot{position:absolute;left:12px;top:50%;translate:0 -50%;color:var(--suave)}
+.busca .ico-slot svg{width:16px;height:16px}
+.busca input{width:100%;padding:10px 12px 10px 38px;border:1.5px solid var(--linha);
+  border-radius:10px;background:var(--cartao);font-size:14px;transition:.15s}
+.busca input:focus{border-color:var(--lapis);box-shadow:0 0 0 3px rgba(245,182,31,.25);outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--linha);background:var(--cartao);padding:7px 13px;border-radius:99px;
+  font:700 12.5px var(--corpo);color:var(--suave);transition:.15s}
+.chip:hover{border-color:var(--verde-600);color:var(--verde-700)}
+.chip.on{background:var(--verde-700);border-color:var(--verde-700);color:#F3EFDF}
+.contador{margin-left:auto;font:600 12px var(--mono);color:var(--suave)}
+
+/* ---- Tabela ---- */
+.tabela-scroll{overflow-x:auto}
+.tabela{width:100%;border-collapse:collapse;font-size:14px}
+.tabela th{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--suave);
+  text-align:left;padding:12px 14px;border-bottom:1.5px solid var(--linha);white-space:nowrap}
+.tabela td{padding:12px 14px;border-bottom:1px solid #EFEADB;vertical-align:middle}
+.tabela tbody tr{transition:background .15s}
+.tabela tbody tr:hover{background:#FBF7E7}
+.tabela tbody tr:last-child td{border-bottom:none}
+.cel-pessoa{display:flex;align-items:center;gap:11px}
+.cel-pessoa b{display:block;font-weight:800}
+.cel-pessoa small{color:var(--suave);font-size:12px}
+.contato-cel{font-size:13px;line-height:1.5}
+.contato-cel small{color:var(--suave)}
+
+/* ---- Avatares / badges ---- */
+.av{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  font:700 12px var(--mono);background:var(--ab,#14532D);color:var(--af,#F1E9CE)}
+.badge{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--mono);letter-spacing:.04em;
+  padding:4px 10px;border-radius:7px;white-space:nowrap}
+.st-ativo{background:#E1F1E7;color:#176A43}
+.st-inativo{background:#F3EDD9;color:#7A6212}
+.st-transferido{background:#F8E6E2;color:#9C3D31}
+.bd-turma{background:#EDE9F8;color:#4E3D8F}
+.bd-turno{background:#E7ECF4;color:#33507A}
+.sem-info{color:#B4AC97;font-style:italic;font-size:13px}
+
+/* ---- Botões ---- */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:10px;
+  padding:10px 16px;font:800 13.5px var(--corpo);transition:.15s;text-decoration:none}
+.btn svg{width:15px;height:15px}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn-verde{background:var(--verde-700);color:#F4F0DF;box-shadow:0 2px 0 var(--verde-950)}
+.btn-verde:hover{background:var(--verde-600)}
+.btn-lapis{background:var(--lapis);color:#332600;box-shadow:0 2px 0 #C7910E}
+.btn-lapis:hover{background:var(--lapis-2)}
+.btn-clairo{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#F2EEDF}
+.btn-clairo:hover{background:rgba(255,255,255,.16)}
+.btn-fant{background:transparent;border-color:var(--linha);color:var(--suave)}
+.btn-fant:hover{border-color:var(--suave);color:var(--tinta)}
+.btn-perigo{background:var(--perigo);color:#fff;box-shadow:0 2px 0 #8F2F26}
+.btn-suave-perigo{background:#FBEDEA;color:var(--perigo);border-color:#EBC7C0}
+.btn-ico{width:32px;height:32px;border-radius:8px;border:1px solid var(--linha);background:#FFFDF6;
+  display:grid;place-items:center;color:var(--suave);transition:.15s}
+.btn-ico svg{width:15px;height:15px}
+.btn-ico:hover{transform:translateY(-1px)}
+.btn-ico.editar:hover{color:var(--verde-700);border-color:var(--verde-600);background:#EDF6EF}
+.btn-ico.excluir:hover{color:var(--perigo);border-color:var(--perigo);background:#FBEDEA}
+.acoes-cel{display:flex;gap:6px;justify-content:flex-end}
+
+/* ---- Grade de turmas ---- */
+.grade-turmas{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:14px}
+.turma-card{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:16px;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:12px;
+  transition:.2s;position:relative;animation:subir .4s both}
+.turma-card::before{content:'';position:absolute;top:0;left:16px;right:16px;height:3px;
+  border-radius:0 0 4px 4px;background:var(--lapis)}
+.turma-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -16px rgba(23,37,31,.35)}
+.turma-card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.turma-card h3{font:700 18px var(--titulo)}
+.turma-meta{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.turma-prof{display:flex;gap:10px;align-items:center}
+.turma-prof small{display:block;font:600 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--suave)}
+.turma-prof b{font-size:14px}
+.turma-card footer{display:flex;justify-content:space-between;align-items:center;
+  border-top:1px dashed var(--linha);padding-top:12px;margin-top:auto}
+.pilha{display:flex}
+.pilha .av{width:30px;height:30px;border-radius:9px;border:2px solid #fff;margin-left:-9px;font-size:10px}
+.pilha .av:first-child{margin-left:0}
+.pilha .av.mais{background:#EFEAD8;color:#6B7566}
+.qtd-alunos{font:600 12px var(--mono);color:var(--suave)}
+
+/* ---- Página Escola ---- */
+.grade-escola{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+#formEscola .miolo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#formEscola .largo{grid-column:1/-1}
+.uso-dados{display:inline-block;font:600 12px var(--mono);color:var(--suave);
+  background:#F3EFE0;padding:8px 12px;border-radius:8px;margin-bottom:14px}
+.lista-acoes{display:flex;flex-direction:column;gap:10px}
+.acao-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border:1px solid var(--linha);border-radius:10px;padding:12px 14px;background:#FFFDF6}
+.acao-linha b{display:block;font-size:14px}
+.acao-linha small{color:var(--suave);font-size:12px}
+
+/* ---- Campos de formulário ---- */
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo label{font:600 10.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--suave)}
+.campo input,.campo select{padding:10px 12px;border:1.5px solid var(--linha);border-radius:9px;
+  background:#fff;font:500 14.5px var(--corpo);color:var(--tinta);transition:.15s;width:100%}
+.campo input:focus,.campo select:focus{border-color:var(--lapis);box-shadow:0 0 0 3px rgba(245,182,31,.25);outline:none}
+.campo-erro{border-color:var(--perigo)!important;box-shadow:0 0 0 3px rgba(194,69,58,.15)!important}
+.treme{animation:treme .3s}
+@keyframes treme{25%{translate:-4px 0}75%{translate:4px 0}}
+
+/* ---- Modal ---- */
+.veu{position:fixed;inset:0;background:rgba(10,25,20,.55);display:grid;place-items:center;
+  padding:20px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.veu.aberto{opacity:1;pointer-events:auto}
+.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--cartao);
+  border-radius:16px;border:1px solid var(--linha);box-shadow:0 30px 60px -20px rgba(10,25,20,.5);
+  transform:translateY(16px) scale(.97);transition:transform .25s cubic-bezier(.22,.9,.3,1)}
+.veu.aberto .modal{transform:none}
+.modal>header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 22px;border-bottom:1px solid var(--linha);background:var(--cartao);z-index:2}
+.modal h3{font:700 19px var(--titulo)}
+#modalCorpo{padding:22px}
+.form-grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grade .largo{grid-column:1/-1}
+.modal footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px dashed var(--linha)}
+
+/* ---- Confirmação ---- */
+.veu-conf{z-index:90}
+.conf{width:min(410px,100%);background:#fff;border-radius:14px;padding:24px;text-align:left;
+  box-shadow:0 30px 60px -20px rgba(10,25,20,.55);transform:scale(.95);transition:transform .2s}
+.veu-conf.aberto .conf{transform:none}
+.conf-ico{width:44px;height:44px;border-radius:12px;background:#FDF3D3;color:#B98A0B;
+  display:grid;place-items:center;margin-bottom:12px}
+.conf-ico svg{width:22px;height:22px}
+.conf h4{font:700 18px var(--titulo);margin-bottom:6px}
+.conf p{color:var(--suave);font-size:14px;margin-bottom:18px;line-height:1.5}
+.conf footer{display:flex;justify-content:flex-end;gap:10px}
+
+/* ---- Toasts ---- */
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:110}
+.toast{display:flex;align-items:center;gap:10px;background:#122B22;color:#EFEADB;padding:12px 16px;
+  border-radius:11px;font:700 13.5px var(--corpo);max-width:340px;border-left:4px solid var(--lapis);
+  box-shadow:0 14px 30px -12px rgba(0,0,0,.5);animation:toastIn .3s cubic-bezier(.22,.9,.3,1)}
+.toast.err{border-left-color:#E0655A}
+.toast.warn{border-left-color:#E8A93C}
+.toast.saindo{animation:toastOut .25s forwards}
+.t-ico{flex:none;width:8px;height:8px;border-radius:50%;background:var(--lapis)}
+.toast.err .t-ico{background:#E0655A}
+.toast.warn .t-ico{background:#E8A93C}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
+
+/* ---- Vazio ---- */
+.vazio{padding:46px 20px;text-align:center;color:var(--suave)}
+.vz-ico{width:58px;height:58px;margin:0 auto 14px;border-radius:16px;border:2px dashed var(--linha);
+  display:grid;place-items:center;color:#B7AE93}
+.vz-ico svg{width:26px;height:26px}
+.vazio h4{font:700 17px var(--titulo);color:var(--tinta);margin-bottom:4px}
+.vazio p{font-size:13.5px;margin-bottom:16px}
+
+/* ---- Navegação inferior (mobile) ---- */
+.nav-baixo{display:none}
+
+/* ============ RESPONSIVO ============ */
+@media(max-width:1080px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .duo,.grade-escola{grid-template-columns:1fr}
+}
+@media(max-width:960px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .nav-baixo{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;justify-content:space-around;
+    background:var(--verde-900);border-top:1px solid rgba(255,255,255,.1);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .nav-baixo button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;
+    border:0;color:#9DB3A2;font:600 10px var(--mono);padding:7px 2px;border-radius:9px;letter-spacing:.02em}
+  .nav-baixo button svg{width:20px;height:20px}
+  .nav-baixo button.on{color:#FFDF8E;background:rgba(245,182,31,.13)}
+  .conteudo{padding-bottom:120px}
+}
+@media(max-width:720px){
+  .topo{padding:12px 16px}
+  .topo h1{font-size:19px}
+  .conteudo{padding:18px 14px 130px}
+  #acaoRapida{padding:10px 12px}
+  .quadro{padding:22px}
+  .stats{gap:10px}
+  .form-grade,#formEscola .miolo{grid-template-columns:1fr}
+  .contador{margin-left:0;width:100%}
+  .tabela thead{display:none}
+  .tabela,.tabela tbody,.tabela tr,.tabela td{display:block;width:100%}
+  .tabela tr{border:1px solid var(--linha);border-radius:12px;margin-bottom:12px;
+    padding:6px 14px;background:#FFFDF7;box-shadow:var(--sombra)}
+  .tabela td{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    border-bottom:1px dashed #EEE8D4;padding:10px 0}
+  .tabela tr td:last-child{border-bottom:none}
+  .tabela td::before{content:attr(data-th);flex:none;font:600 10px var(--mono);
+    letter-spacing:.1em;text-transform:uppercase;color:var(--suave)}
+  .cel-pessoa{flex-direction:row-reverse;text-align:right}
+}
+@media(max-width:430px){
+  .stats{grid-template-columns:1fr}
+  .quadro-acoes .btn{flex:1;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="marca">
+      <div class="marca-icone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.5"/><path d="M22 9v5"/></svg>
+      </div>
+      <div><strong>Gestor</strong><span>Escolar · Painel</span></div>
+    </div>
+
+    <nav class="menu">
+      <button data-go="dashboard" class="on"><span class="ico-slot" data-ico="painel"></span>Painel</button>
+      <button data-go="alunos"><span class="ico-slot" data-ico="alunos"></span>Alunos<span class="contador-menu" id="cntMenuAlunos">0</span></button>
+      <button data-go="professores"><span class="ico-slot" data-ico="prof"></span>Professores<span class="contador-menu" id="cntMenuProfessores">0</span></button>
+      <button data-go="turmas"><span class="ico-slot" data-ico="turma"></span>Turmas<span class="contador-menu" id="cntMenuTurmas">0</span></button>
+      <button data-go="escola"><span class="ico-slot" data-ico="escola"></span>Escola</button>
+    </nav>
+
+    <div class="lado-ano">
+      <b id="ladoEscola">Escola</b>
+      <span>Ano letivo · <span id="ladoAno" style="color:#FFE9A8;font-weight:700"></span></span>
+      <em id="ladoLema"></em>
+    </div>
+  </aside>
+
+  <div class="coluna">
+
+    <!-- ===== TOPBAR ===== -->
+    <header class="topo">
+      <div>
+        <h1 id="tituloPagina">Painel geral</h1>
+        <span class="data-hoje" id="dataHoje"></span>
+      </div>
+      <div class="topo-dir">
+        <button class="btn btn-lapis" id="acaoRapida" onclick="acaoRapida()">
+          <span class="ico-slot" data-ico="plus"></span><span id="acaoRapidaTxt">Novo aluno</span>
+        </button>
+        <div class="avatar-adm" title="Direção">DI</div>
+      </div>
+    </header>
+
+    <main class="conteudo">
+
+      <!-- ===== PAINEL ===== -->
+      <section class="pagina ativa" id="pg-dashboard">
+        <div class="quadro">
+          <div>
+            <span class="quadro-tag">Ano letivo · <b id="quadroAno">—</b></span>
+            <h2 id="saudacao">Bom dia, Direção</h2>
+            <p id="resumoQuadro"></p>
+            <svg class="rabisco" width="150" height="10" viewBox="0 0 150 10" fill="none">
+              <path d="M2 6 Q 20 1 38 6 T 74 6 T 110 6 T 146 6" stroke="#F5B61F" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+            </svg>
+          </div>
+          <div class="quadro-acoes">
+            <button class="btn btn-lapis" onclick="abrirModalAluno()"><span class="ico-slot" data-ico="plus"></span>Novo aluno</button>
+            <button class="btn btn-clairo" onclick="abrirModalProfessor()"><span class="ico-slot" data-ico="plus"></span>Professor</button>
+            <button class="btn btn-clairo" onclick="abrirModalTurma()"><span class="ico-slot" data-ico="plus"></span>Turma</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <article class="stat" style="--sc:#F5B61F">
+            <div class="stat-icone ico-slot" data-ico="alunos"></div>
+            <div><small>Alunos</small><div class="num" id="stAlunos">0</div><div class="nota" id="stAlunosNota"></div></div>
+          </article>
+          <article class="stat" style="--sc:#1E7353">
+            <div class="stat-icone ico-slot" data-ico="prof"></div>
+            <div><small>Professores</small><div class="num" id="stProfessores">0</div><div class="nota" id="stProfessoresNota"></div></div>
+          </article>
+          <article class="stat" style="--sc:#2E6E8E">
+            <div class="stat-icone ico-slot" data-ico="turma"></div>
+            <div><small>Turmas</small><div class="num" id="stTurmas">0</div><div class="nota" id="stTurmasNota"></div></div>
+          </article>
+          <article class="stat" style="--sc:#C05B3C">
+            <div class="stat-icone ico-slot" data-ico="check"></div>
+            <div><small>Taxa de ativos</small><div class="num"><span id="stAtivos">0</span>%</div><div class="nota" id="stAtivosNota"></div></div>
+          </article>
+        </div>
+
+        <div class="duo">
+          <article class="cartao">
+            <header><h3>Alunos por turma</h3><span class="selo-mini" id="grafTotal"></span></header>
+            <div class="miolo" id="graficoTurmas"></div>
+          </article>
+          <article class="cartao">
+            <header><h3>Atividade recente</h3></header>
+            <div class="miolo"><ul class="atividades" id="listaAtividades"></ul></div>
+          </article>
+        </div>
+
+        <article class="cartao" style="margin-top:14px">
+          <header><h3>Aniversariantes do mês 🎈</h3><span class="selo-mini" id="mesAtual"></span></header>
+          <div class="miolo aniv" id="listaAniversarios"></div>
+        </article>
+      </section>
+
+      <!-- ===== ALUNOS ===== -->
+      <section class="pagina" id="pg-alunos">
+        <div class="barra-lista">
+          <div class="busca">
+            <span class="ico-slot" data-ico="busca"></span>
+            <input id="buscaAluno" type="search" placeholder="Buscar por nome, responsável ou e-mail…">
+          </div>
+          <div class="chips" id="chipsStatus">
+            <button class="chip on" data-st="Todos">Todos</button>
+            <button class="chip" data-st="Ativo">Ativos</button>
+            <button class="chip" data-st="Inativo">Inativos</button>
+            <button class="chip" data-st="Transferido">Transferidos</button>
+          </div>
+          <span class="contador" id="contAlunos"></span>
+          <button class="btn btn-verde" onclick="abrirModalAluno()"><span class="ico-slot" data-ico="plus"></span>Novo aluno</button>
+        </div>
+        <div class="cartao"><div class="miolo tabela-scroll">
+          <table class="tabela">
+            <thead><tr>
+              <th>Aluno</th><th>Turma</th><th>Idade</th><th>Contato</th><th>Status</th>
+              <th style="text-align:right">Ações</th>
+            </tr></thead>
+            <tbody id="corpoAlunos"></tbody>
+          </table>
+          <div id="vazioAlunos" class="vazio oculto">
+            <div class="vz-ico ico-slot" data-ico="alunos"></div>
+            <h4 id="vazioAlunosTitulo">Nenhum aluno encontrado</h4>
+            <p id="vazioAlunosTxt"></p>
+            <button class="btn btn-verde" onclick="abrirModalAluno()"><span class="ico-slot" data-ico="plus"></span>Cadastrar aluno</button>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- ===== PROFESSORES ===== -->
+      <section class="pagina" id="pg-professores">
+        <div class="barra-lista">
+          <div class="busca">
+            <span class="ico-slot" data-ico="busca"></span>
+            <input id="buscaProf" type="search" placeholder="Buscar por nome, disciplina ou e-mail…">
+          </div>
+          <span class="contador" id="contProf"></span>
+          <button class="btn btn-verde" onclick="abrirModalProfessor()"><span class="ico-slot" data-ico="plus"></span>Novo professor</button>
+        </div>
+        <div class="cartao"><div class="miolo tabela-scroll">
+          <table class="tabela">
+            <thead><tr>
+              <th>Professor(a)</th><th>Disciplina</th><th>Contato</th><th>Turmas</th>
+              <th style="text-align:right">Ações</th>
+            </tr></thead>
+            <tbody id="corpoProf"></tbody>
+          </table>
+          <div id="vazioProf" class="vazio oculto">
+            <div class="vz-ico ico-slot" data-ico="prof"></div>
+            <h4 id="vazioProfTitulo">Nenhum professor encontrado</h4>
+            <p id="vazioProfTxt"></p>
+            <button class="btn btn-verde" onclick="abrirModalProfessor()"><span class="ico-slot" data-ico="plus"></span>Cadastrar professor</button>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- ===== TURMAS ===== -->
+      <section class="pagina" id="pg-turmas">
+        <div class="barra-lista">
+          <div style="flex:1;min-width:200px">
+            <h2 class="sub-titulo">Turmas e turnos</h2>
+            <p class="sub-txt">Organize as classes e vincule professores e alunos.</p>
+          </div>
+          <span class="contador" id="contTurmas"></span>
+          <button class="btn btn-verde" onclick="abrirModalTurma()"><span class="ico-slot" data-ico="plus"></span>Nova turma</button>
+        </div>
+        <div class="grade-turmas" id="gradeTurmas"></div>
+        <div id="vazioTurmas" class="vazio cartao oculto" style="margin-top:14px">
+          <div class="vz-ico ico-slot" data-ico="turma"></div>
+          <h4>Nenhuma turma cadastrada</h4>
+          <p>Crie a primeira turma para organizar os alunos.</p>
+          <button class="btn btn-verde" onclick="abrirModalTurma()"><span class="ico-slot" data-ico="plus"></span>Criar turma</button>
+        </div>
+      </section>
+
+      <!-- ===== ESCOLA ===== -->
+      <section class="pagina" id="pg-escola">
+        <div class="grade-escola">
+          <form class="cartao" id="formEscola" novalidate>
+            <header><h3>Dados da escola</h3></header>
+            <div class="miolo">
+              <div class="campo largo"><label>Nome da escola *</label><input name="nome" required placeholder="Ex.: Escola Municipal …"></div>
+              <div class="campo"><label>Lema / slogan</label><input name="lema"></div>
+              <div class="campo"><label>Ano letivo</label><input name="ano" inputmode="numeric" maxlength="4"></div>
+              <div class="campo"><label>Telefone</label><input name="telefone"></div>
+              <div class="campo"><label>E-mail</label><input name="email" type="email"></div>
+              <div class="campo largo"><label>Endereço</label><input name="endereco"></div>
+            </div>
+            <footer style="padding:0 18px 18px;display:flex;justify-content:flex-end">
+              <button class="btn btn-verde" type="submit"><span class="ico-slot" data-ico="check"></span>Salvar alterações</button>
+            </footer>
+          </form>
+
+          <div class="cartao">
+            <header><h3>Backup e dados</h3></header>
+            <div class="miolo">
+              <span class="uso-dados" id="usoDados"></span>
+              <div class="lista-acoes">
+                <div class="acao-linha">
+                  <div><b>Exportar backup</b><small>Baixa todos os dados em JSON.</small></div>
+                  <button class="btn btn-fant" type="button" onclick="exportarDados()">Exportar</button>
+                </div>
+                <div class="acao-linha">
+                  <div><b>Importar backup</b><small>Substitui os dados atuais pelo arquivo.</small></div>
+                  <button class="btn btn-fant" type="button" onclick="document.getElementById('importarArquivo').click()">Importar</button>
+                </div>
+                <div class="acao-linha">
+                  <div><b>Restaurar demonstração</b><small>Volta aos dados de exemplo iniciais.</small></div>
+                  <button class="btn btn-fant" type="button" onclick="restaurarDemo()">Restaurar</button>
+                </div>
+                <div class="acao-linha" style="border-color:#EBC7C0;background:#FDF6F4">
+                  <div><b>Limpar registros</b><small>Apaga alunos, professores e turmas.</small></div>
+                  <button class="btn btn-suave-perigo" type="button" onclick="limparRegistros()">Limpar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== NAV MOBILE ===== -->
+  <nav class="nav-baixo">
+    <button data-go="dashboard" class="on"><span class="ico-slot" data-ico="painel"></span>Painel</button>
+    <button data-go="alunos"><span class="ico-slot" data-ico="alunos"></span>Alunos</button>
+    <button data-go="professores"><span class="ico-slot" data-ico="prof"></span>Profs</button>
+    <button data-go="turmas"><span class="ico-slot" data-ico="turma"></span>Turmas</button>
+    <button data-go="escola"><span class="ico-slot" data-ico="escola"></span>Escola</button>
+  </nav>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="veu" id="veu">
+  <div class="modal" role="dialog" aria-modal="true">
+    <header>
+      <h3 id="modalTitulo"></h3>
+      <button class="btn-ico" onclick="fecharModal()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <div id="modalCorpo"></div>
+  </div>
+</div>
+
+<!-- ===== CONFIRMAÇÃO ===== -->
+<div class="veu veu-conf" id="veuConf">
+  <div class="conf">
+    <div class="conf-ico ico-slot" data-ico="alerta"></div>
+    <h4 id="confTitulo">Confirmar</h4>
+    <p id="confMsg"></p>
+    <footer>
+      <button class="btn btn-fant" id="btnConfCancela">Cancelar</button>
+      <button class="btn btn-perigo" id="btnConfirma">Confirmar</button>
+    </footer>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<input type="file" id="importarArquivo" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ================= UTILIDADES ================= */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const LS = 'gestor-escolar-v1';
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ico = {
+  painel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  alunos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M21 21v-2a4 4 0 0 0-3-3.9"/><path d="M15.5 3.6a3.5 3.5 0 0 1 0 6.8"/></svg>',
+  prof:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.5"/><path d="M22 9v5"/></svg>',
+  turma:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>',
+  escola:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9.5 21v-4h5v4"/><circle cx="12" cy="10.5" r="1.6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  editar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  excluir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>',
+  busca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  alerta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+};
+
+const AVP = [['#14532D','#F1E9CE'],['#7C2D12','#FDE8C8'],['#1E3A5F','#DCE8F5'],['#5B2C6F','#EFE2F7'],
+             ['#7A5C00','#FFF3C4'],['#374151','#E5E7EB'],['#831843','#FCE7F3'],['#0F766E','#D9F2EF']];
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function corDe(nome){ let h=0; for(const c of String(nome)) h=(h*31+c.charCodeAt(0))>>>0; return AVP[h%AVP.length]; }
+function iniciais(nome){ return String(nome).trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase(); }
+function avatar(nome){ const [b,f]=corDe(nome); return `<span class="av" style="--ab:${b};--af:${f}">${iniciais(nome)}</span>`; }
+function idade(n){
+  if(!n) return null;
+  const d=new Date(n+'T00:00:00'); if(isNaN(d)) return null;
+  const h=new Date(); let a=h.getFullYear()-d.getFullYear();
+  const m=h.getMonth()-d.getMonth();
+  if(m<0||(m===0&&h.getDate()<d.getDate())) a--;
+  return a;
+}
+function tempoRel(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'agora mesmo';
+  const m=Math.floor(s/60); if(m<60) return `há ${m} min`;
+  const h=Math.floor(m/60); if(h<24) return `há ${h} h`;
+  const d=Math.floor(h/24); if(d===1) return 'ontem';
+  if(d<30) return `há ${d} dias`;
+  return new Date(ts).toLocaleDateString('pt-BR');
+}
+function contar(el,fim){
+  const ini=parseInt(el.dataset.v||'0'), dif=fim-ini, t0=performance.now();
+  (function passo(t){
+    const p=Math.min(1,(t-t0)/650), e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(ini+dif*e);
+    if(p<1) requestAnimationFrame(passo);
+  })(t0);
+  el.dataset.v=fim;
+}
+
+/* ================= ESTADO ================= */
+let state;
+function carregar(){
+  try{ const r=localStorage.getItem(LS); if(r){ const d=JSON.parse(r); if(d&&d.escola) return d; } }catch(e){}
+  return null;
+}
+function salvar(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+function log(tipo,texto){
+  state.atividades.unshift({id:uid(),tipo,texto,data:Date.now()});
+  state.atividades=state.atividades.slice(0,15);
+}
+
+function seed(){
+  const [p1,p2,p3,p4]=[uid(),uid(),uid(),uid()];
+  const [t1,t2,t3]=[uid(),uid(),uid()];
+  const dia=86400000, agora=Date.now();
+  const mk=(nome,nasc,turma,resp,tel,status='Ativo')=>({id:uid(),nome,nascimento:nasc,turmaId:turma,responsavel:resp,telefone:tel,email:'',status,criadoEm:agora-Math.floor(Math.random()*30*dia)});
+  return {
+    escola:{nome:'E. E. Monteiro Lobato',lema:'Aprender hoje, transformar o amanhã.',ano:'2026',
+            telefone:'(11) 4002-8922',email:'contato@monteirolobato.edu.br',
+            endereco:'Rua das Acácias, 1200 — São Paulo/SP'},
+    professores:[
+      {id:p1,nome:'Helena Martins',disciplina:'Matemática',email:'helena.martins@escola.edu',telefone:'(11) 98811-1001',criadoEm:agora-120*dia},
+      {id:p2,nome:'Carlos Nogueira',disciplina:'Língua Portuguesa',email:'carlos.nogueira@escola.edu',telefone:'(11) 98811-1002',criadoEm:agora-200*dia},
+      {id:p3,nome:'Beatriz Fonseca',disciplina:'Ciências',email:'beatriz.fonseca@escola.edu',telefone:'(11) 98811-1003',criadoEm:agora-90*dia},
+      {id:p4,nome:'Rafael Siqueira',disciplina:'História',email:'rafael.siqueira@escola.edu',telefone:'(11) 98811-1004',criadoEm:agora-60*dia}
+    ],
+    turmas:[
+      {id:t1,nome:'6º Ano A',turno:'Manhã',sala:'Sala 02',professorId:p1},
+      {id:t2,nome:'7º Ano B',turno:'Manhã',sala:'Sala 05',professorId:p3},
+      {id:t3,nome:'8º Ano A',turno:'Tarde',sala:'Sala 03',professorId:p2}
+    ],
+    alunos:[
+      mk('Ana Beatriz Souza','2014-08-14',t1,'Mariana Souza','(11) 97701-2001'),
+      mk('João Pedro Lima','2014-03-02',t1,'Ricardo Lima','(11) 97701-2002'),
+      mk('Luiza Ferreira','2014-08-27',t1,'Camila Ferreira','(11) 97701-2003'),
+      mk('Miguel Santos','2013-11-19',t2,'Patrícia Santos','(11) 97701-2004'),
+      mk('Sofia Almeida','2013-08-09',t2,'Deise Almeida','(11) 97701-2005'),
+      mk('Davi Rodrigues','2013-05-30',t2,'Marcos Rodrigues','(11) 97701-2006','Transferido'),
+      mk('Isabela Castro','2012-09-22',t3,'Renata Castro','(11) 97701-2007'),
+      mk('Arthur Oliveira','2012-12-05',t3,'Paulo Oliveira','(11) 97701-2008'),
+      mk('Manuela Ribeiro','2012-08-31',t3,'Taís Ribeiro','(11) 97701-2009','Inativo')
+    ],
+    atividades:[
+      {id:uid(),tipo:'aluno+',texto:'Novo aluno matriculado: Manuela Ribeiro',data:agora-2*dia},
+      {id:uid(),tipo:'turma+',texto:'Turma criada: 8º Ano A',data:agora-5*dia},
+      {id:uid(),tipo:'escola',texto:'Ano letivo de 2026 iniciado',data:agora-12*dia}
+    ]
+  };
+}
+state = carregar() || seed();
+salvar();
+
+/* ================= TOAST / CONFIRMAÇÃO ================= */
+function toast(msg,tipo='ok'){
+  const d=document.createElement('div');
+  d.className='toast'+(tipo!=='ok'?' '+tipo:'');
+  d.innerHTML=`<span class="t-ico"></span><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(d);
+  setTimeout(()=>{ d.classList.add('saindo'); setTimeout(()=>d.remove(),260); },3200);
+}
+let confOk=null;
+function confirmar(titulo,msg,onOk){
+  $('#confTitulo').textContent=titulo; $('#confMsg').textContent=msg;
+  confOk=onOk; $('#veuConf').classList.add('aberto');
+}
+function fecharConfirma(){ $('#veuConf').classList.remove('aberto'); }
+$('#btnConfirma').onclick=()=>{ const f=confOk; fecharConfirma(); if(f) f(); };
+$('#btnConfCancela').onclick=fecharConfirma;
+$('#veuConf').addEventListener('click',e=>{ if(e.target===e.currentTarget) fecharConfirma(); });
+
+/* ================= MODAL ================= */
+let modalSubmit=null;
+function abrirModal(titulo,corpoHTML,rotulo,onSubmit){
+  $('#modalTitulo').textContent=titulo;
+  $('#modalCorpo').innerHTML=`<form id="modalForm" novalidate>${corpoHTML}
+    <footer>
+      <button type="button" class="btn btn-fant" onclick="fecharModal()">Cancelar</button>
+      <button type="submit" class="btn btn-verde"><span class="ico-slot">${ico.check}</span>${rotulo}</button>
+    </footer></form>`;
+  modalSubmit=onSubmit;
+  $('#veu').classList.add('aberto');
+  setTimeout(()=>{
+    const f=$('#modalForm');
+    f.addEventListener('submit',e=>{
+      e.preventDefault();
+      const r=modalSubmit(new FormData(f));
+      if(r!==false) fecharModal();
+    });
+    const primeiro=f.querySelector('input,select');
+    if(primeiro) primeiro.focus();
+  },80);
+}
+function fecharModal(){ $('#veu').classList.remove('aberto'); }
+$('#veu').addEventListener('click',e=>{ if(e.target===e.currentTarget) fecharModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ fecharModal(); fecharConfirma(); } });
+function tremular(name){
+  const el=document.querySelector(`#modalForm [name="${name}"]`);
+  if(el){ el.classList.add('campo-erro','treme'); el.focus(); setTimeout(()=>el.classList.remove('treme'),350); }
+}
+const campo=(rotulo,inner,largo=false)=>`<div class="campo${largo?' largo':''}"><label>${rotulo}</label>${inner}</div>`;
+
+/* ================= RENDERIZAÇÃO ================= */
+const turmaDe = id => state.turmas.find(t=>t.id===id);
+
+function renderDashboard(){
+  const h=new Date().getHours();
+  $('#saudacao').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', Direção';
+  const a=state.alunos.length, p=state.professores.length, t=state.turmas.length;
+  const ativos=state.alunos.filter(x=>x.status==='Ativo').length;
+  $('#quadroAno').textContent=state.escola.ano||'—';
+  $('#resumoQuadro').textContent=
+    `${state.escola.nome} · ${t} turma${t!==1?'s':''} em atividade, ${a} aluno${a!==1?'s':''} matriculado${a!==1?'s':''} e ${p} professore${p!==1?'s':''} no corpo docente.`;
+  contar($('#stAlunos'),a); contar($('#stProfessores'),p); contar($('#stTurmas'),t);
+  contar($('#stAtivos'), a?Math.round(ativos/a*100):0);
+  $('#stAlunosNota').textContent = t?`média de ${(a/t).toFixed(1)} por turma`:'nenhuma turma ainda';
+  $('#stProfessoresNota').textContent = p?'corpo docente ativo':'cadastre professores';
+  $('#stTurmasNota').textContent = [...new Set(state.turmas.map(x=>x.turno).filter(Boolean))].join(' · ')||'sem turnos definidos';
+  $('#stAtivosNota').textContent = `${ativos} de ${a} matrículas ativas`;
+
+  const g=$('#graficoTurmas');
+  if(!t){
+    $('#grafTotal').textContent='';
+    g.innerHTML='<p class="sem-info">Cadastre turmas para visualizar o gráfico.</p>';
+  }else{
+    const dados=state.turmas.map(tm=>({tm,n:state.alunos.filter(x=>x.turmaId===tm.id).length}));
+    const max=Math.max(...dados.map(d=>d.n),1);
+    $('#grafTotal').textContent=a+' matrícula'+(a!==1?'s':'');
+    g.innerHTML=dados.map(d=>`<div class="barra-linha">
+      <span class="barra-rot" title="${esc(d.tm.nome)}">${esc(d.tm.nome)}</span>
+      <div class="barra-trilho"><i data-w="${Math.max(6,d.n/max*100)}"></i><b>${d.n}</b></div></div>`).join('');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      g.querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w+'%');
+    }));
+  }
+
+  const mapa={'aluno+':['#1E7353','A+'],'aluno~':['#2E6E8E','A~'],'aluno-':['#C2453A','A−'],
+    'prof+':['#7A5C00','P+'],'prof~':['#7A5C00','P~'],'prof-':['#C2453A','P−'],
+    'turma+':['#5B2C6F','T+'],'turma~':['#5B2C6F','T~'],'turma-':['#C2453A','T−'],
+    'escola':['#C7910E','ES'],'dados':['#374151','DB']};
+  $('#listaAtividades').innerHTML = state.atividades.length
+    ? state.atividades.slice(0,7).map(x=>{
+        const [c,l]=mapa[x.tipo]||['#374151','•'];
+        return `<li><span class="ativ-ico" style="--ac:${c}">${l}</span><div><p>${esc(x.texto)}</p><time>${tempoRel(x.data)}</time></div></li>`;
+      }).join('')
+    : '<li><p class="sem-info">Sem atividade registrada ainda.</p></li>';
+
+  const mes=new Date().getMonth();
+  $('#mesAtual').textContent=MESES[mes];
+  const aniv=state.alunos
+    .filter(x=>x.nascimento && new Date(x.nascimento+'T00:00:00').getMonth()===mes)
+    .sort((x,y)=>new Date(x.nascimento).getDate()-new Date(y.nascimento).getDate());
+  $('#listaAniversarios').innerHTML = aniv.length
+    ? aniv.map(x=>{
+        const d=new Date(x.nascimento+'T00:00:00');
+        return `<div class="aniv-item">${avatar(x.nome)}<div><b>${esc(x.nome)}</b><br><small>dia ${String(d.getDate()).padStart(2,'0')}</small></div></div>`;
+      }).join('')
+    : `<p class="sem-info">Nenhum aniversariante em ${MESES[mes]}.</p>`;
+}
+
+let filtroStatus='Todos';
+function renderAlunos(){
+  const q=($('#buscaAluno').value||'').trim().toLowerCase();
+  let lista=[...state.alunos].sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+  if(filtroStatus!=='Todos') lista=lista.filter(x=>x.status===filtroStatus);
+  if(q) lista=lista.filter(x=>(`${x.nome} ${x.responsavel||''} ${x.email||''}`).toLowerCase().includes(q));
+  $('#contAlunos').textContent=`${lista.length} de ${state.alunos.length} aluno${state.alunos.length!==1?'s':''}`;
+  const tem=lista.length>0;
+  $('#vazioAlunos').classList.toggle('oculto',tem);
+  $('#corpoAlunos').closest('table').classList.toggle('oculto',!tem);
+  if(!tem){
+    const cadastrado=state.alunos.length>0;
+    $('#vazioAlunosTitulo').textContent=cadastrado?'Nenhum resultado':'Nenhum aluno cadastrado';
+    $('#vazioAlunosTxt').textContent=cadastrado?'Ajuste a busca ou os filtros para encontrar alunos.':'Comece cadastrando o primeiro aluno da escola.';
+  }
+  $('#corpoAlunos').innerHTML=lista.map(x=>{
+    const tm=turmaDe(x.turmaId);
+    const contato=[x.telefone?esc(x.telefone):null, x.email?`<small>${esc(x.email)}</small>`:null].filter(Boolean).join('<br>')||'<span class="sem-info">—</span>';
+    const idad=idade(x.nascimento);
+    return `<tr>
+      <td data-th="Aluno"><div class="cel-pessoa">${avatar(x.nome)}<div><b>${esc(x.nome)}</b><small>${x.responsavel?'Resp.: '+esc(x.responsavel):'&nbsp;'}</small></div></div></td>
+      <td data-th="Turma">${tm?`<span class="badge bd-turma">${esc(tm.nome)}</span>`:'<span class="sem-info">Sem turma</span>'}</td>
+      <td data-th="Idade">${idad!=null?idad+' anos':'<span class="sem-info">—</span>'}</td>
+      <td data-th="Contato"><div class="contato-cel">${contato}</div></td>
+      <td data-th="Status"><span class="badge st-${(x.status||'Ativo').toLowerCase()}">${esc(x.status||'Ativo')}</span></td>
+      <td data-th="Ações"><div class="acoes-cel">
+        <button class="btn-ico editar" title="Editar" onclick="abrirModalAluno('${x.id}')">${ico.editar}</button>
+        <button class="btn-ico excluir" title="Excluir" onclick="excluirAluno('${x.id}')">${ico.excluir}</button>
+      </div></td></tr>`;
+  }).join('');
+}
+
+function renderProfessores(){
+  const q=($('#buscaProf').value||'').trim().toLowerCase();
+  let lista=[...state.professores].sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+  if(q) lista=lista.filter(x=>(`${x.nome} ${x.disciplina||''} ${x.email||''}`).toLowerCase().includes(q));
+  $('#contProf').textContent=`${lista.length} de ${state.professores.length} professore${state.professores.length!==1?'s':''}`;
+  const tem=lista.length>0;
+  $('#vazioProf').classList.toggle('oculto',tem);
+  $('#corpoProf').closest('table').classList.toggle('oculto',!tem);
+  if(!tem){
+    const cadastrado=state.professores.length>0;
+    $('#vazioProfTitulo').textContent=cadastrado?'Nenhum resultado':'Nenhum professor cadastrado';
+    $('#vazioProfTxt').textContent=cadastrado?'Ajuste a busca para encontrar professores.':'Cadastre o primeiro professor do corpo docente.';
+  }
+  $('#corpoProf').innerHTML=lista.map(x=>{
+    const tms=state.turmas.filter(t=>t.professorId===x.id);
+    const contato=[x.email?esc(x.email):null, x.telefone?`<small>${esc(x.telefone)}</small>`:null].filter(Boolean).join('<br>')||'<span class="sem-info">—</span>';
+    return `<tr>
+      <td data-th="Professor"><div class="cel-pessoa">${avatar(x.nome)}<div><b>${esc(x.nome)}</b><small>Desde ${new Date(x.criadoEm||Date.now()).toLocaleDateString('pt-BR')}</small></div></div></td>
+      <td data-th="Disciplina">${x.disciplina?`<span class="badge" style="background:#F3EFE0;color:#7A6212">${esc(x.disciplina)}</span>`:'<span class="sem-info">—</span>'}</td>
+      <td data-th="Contato"><div class="contato-cel">${contato}</div></td>
+      <td data-th="Turmas">${tms.length?tms.map(t=>`<span class="badge bd-turno">${esc(t.nome)}</span>`).join(' '):'<span class="sem-info">—</span>'}</td>
+      <td data-th="Ações"><div class="acoes-cel">
+        <button class="btn-ico editar" title="Editar" onclick="abrirModalProfessor('${x.id}')">${ico.editar}</button>
+        <button class="btn-ico excluir" title="Excluir" onclick="excluirProfessor('${x.id}')">${ico.excluir}</button>
+      </div></td></tr>`;
+  }).join('');
+}
+
+function renderTurmas(){
+  const n=state.turmas.length;
+  $('#contTurmas').textContent=n?`${n} turma${n>1?'s':''}`:'';
+  $('#vazioTurmas').classList.toggle('oculto',n>0);
+  $('#gradeTurmas').classList.toggle('oculto',!n);
+  $('#gradeTurmas').innerHTML=state.turmas.map((t,i)=>{
+    const prof=state.professores.find(p=>p.id===t.professorId);
+    const als=state.alunos.filter(a=>a.turmaId===t.id);
+    const pilha=als.slice(0,5).map(a=>avatar(a.nome)).join('')+(als.length>5?`<span class="av mais">+${als.length-5}</span>`:'');
+    return `<article class="turma-card" style="animation-delay:${i*60}ms">
+      <header>
+        <div><h3>${esc(t.nome)}</h3>
+          <div class="turma-meta">
+            <span class="badge bd-turno">${esc(t.turno||'—')}</span>
+            <span class="badge" style="background:#F3EFE0;color:#7A6212">${esc(t.sala||'Sala a definir')}</span>
+          </div>
+        </div>
+        <div class="acoes-cel">
+          <button class="btn-ico editar" title="Editar" onclick="abrirModalTurma('${t.id}')">${ico.editar}</button>
+          <button class="btn-ico excluir" title="Excluir" onclick="excluirTurma('${t.id}')">${ico.excluir}</button>
+        </div>
+      </header>
+      <div class="turma-prof">${prof
+        ? avatar(prof.nome)+`<div><small>Professor(a) titular</small><b>${esc(prof.nome)}</b></div>`
+        : '<span class="sem-info">Sem professor vinculado</span>'}</div>
+      <footer><div class="pilha">${pilha}</div><span class="qtd-alunos">${als.length} aluno${als.length!==1?'s':''}</span></footer>
+    </article>`;
+  }).join('');
+}
+
+function renderEscola(){
+  const f=$('#formEscola');
+  ['nome','lema','ano','telefone','email','endereco'].forEach(k=>f.elements[k].value=state.escola[k]||'');
+  $('#usoDados').textContent=`Armazenamento local: ${(JSON.stringify(state).length/1024).toFixed(1)} KB`;
+  $('#ladoEscola').textContent=state.escola.nome||'Escola';
+  $('#ladoAno').textContent=state.escola.ano||'—';
+  $('#ladoLema').textContent=state.escola.lema||'';
+  document.title=(state.escola.nome||'Gestor Escolar')+' — Painel de Gestão';
+}
+
+function renderTudo(){
+  renderEscola(); renderDashboard(); renderAlunos(); renderProfessores(); renderTurmas();
+  $('#cntMenuAlunos').textContent=state.alunos.length;
+  $('#cntMenuProfessores').textContent=state.professores.length;
+  $('#cntMenuTurmas').textContent=state.turmas.length;
+}
+
+/* ================= CRUD: ALUNOS ================= */
+function abrirModalAluno(id){
+  const x=state.alunos.find(a=>a.id===id)||{};
+  const opts='<option value="">— Sem turma —</option>'+state.turmas.map(t=>
+    `<option value="${t.id}" ${t.id===x.turmaId?'selected':''}>${esc(t.nome)} · ${esc(t.turno||'')}</option>`).join('');
+  const sts=['Ativo','Inativo','Transferido'].map(s=>
+    `<option ${s===(x.status||'Ativo')?'selected':''}>${s}</option>`).join('');
+  abrirModal(id?'Editar aluno':'Novo aluno',`<div class="form-grade">
+      ${campo('Nome completo *',`<input name="nome" value="${esc(x.nome||'')}" placeholder="Ex.: Ana Beatriz Souza">`,true)}
+      ${campo('Data de nascimento',`<input type="date" name="nascimento" value="${x.nascimento||''}">`)}
+      ${campo('Turma',`<select name="turmaId">${opts}</select>`)}
+      ${campo('Responsável',`<input name="responsavel" value="${esc(x.responsavel||'')}" placeholder="Nome do responsável">`)}
+      ${campo('Telefone',`<input name="telefone" value="${esc(x.telefone||'')}" placeholder="(00) 00000-0000">`)}
+      ${campo('E-mail',`<input type="email" name="email" value="${esc(x.email||'')}" placeholder="email@exemplo.com">`,true)}
+      ${campo('Status',`<select name="status">${sts}</select>`)}
+    </div>`, id?'Salvar alterações':'Cadastrar aluno', fd=>{
+    const nome=fd.get('nome').trim();
+    if(!nome){ toast('Informe o nome do aluno.','err'); tremular('nome'); return false; }
+    const dados={nome,nascimento:fd.get('nascimento')||'',turmaId:fd.get('turmaId')||null,
+      responsavel:(fd.get('responsavel')||'').trim(),telefone:(fd.get('telefone')||'').trim(),
+      email:(fd.get('email')||'').trim(),status:fd.get('status')||'Ativo'};
+    if(id){ Object.assign(x,dados); log('aluno~','Cadastro atualizado: '+nome); toast('Aluno atualizado com sucesso.'); }
+    else{ state.alunos.push({id:uid(),...dados,criadoEm:Date.now()}); log('aluno+','Novo aluno matriculado: '+nome); toast('Aluno cadastrado com sucesso.'); }
+    salvar(); renderTudo();
+  });
+}
+function excluirAluno(id){
+  const x=state.alunos.find(a=>a.id===id); if(!x) return;
+  confirmar('Excluir aluno',`Remover ${x.nome} do sistema? Esta ação não pode ser desfeita.`,()=>{
+    state.alunos=state.alunos.filter(a=>a.id!==id);
+    log('aluno-','Aluno removido: '+x.nome);
+    salvar(); renderTudo(); toast('Aluno removido.','warn');
+  });
+}
+
+/* ================= CRUD: PROFESSORES ================= */
+function abrirModalProfessor(id){
+  const x=state.professores.find(p=>p.id===id)||{};
+  abrirModal(id?'Editar professor':'Novo professor',`<div class="form-grade">
+      ${campo('Nome completo *',`<input name="nome" value="${esc(x.nome||'')}" placeholder="Ex.: Helena Martins">`,true)}
+      ${campo('Disciplina',`<input name="disciplina" value="${esc(x.disciplina||'')}" placeholder="Ex.: Matemática">`)}
+      ${campo('Telefone',`<input name="telefone" value="${esc(x.telefone||'')}" placeholder="(00) 00000-0000">`)}
+      ${campo('E-mail',`<input type="email" name="email" value="${esc(x.email||'')}" placeholder="email@escola.edu">`,true)}
+    </div>`, id?'Salvar alterações':'Cadastrar professor', fd=>{
+    const nome=fd.get('nome').trim();
+    if(!nome){ toast('Informe o nome do professor.','err'); tremular('nome'); return false; }
+    const dados={nome,disciplina:(fd.get('disciplina')||'').trim(),
+      telefone:(fd.get('telefone')||'').trim(),email:(fd.get('email')||'').trim()};
+    if(id){ Object.assign(x,dados); log('prof~','Professor atualizado: '+nome); toast('Professor atualizado com sucesso.'); }
+    else{ state.professores.push({id:uid(),...dados,criadoEm:Date.now()}); log('prof+','Novo professor: '+nome); toast('Professor cadastrado com sucesso.'); }
+    salvar(); renderTudo();
+  });
+}
+function excluirProfessor(id){
+  const x=state.professores.find(p=>p.id===id); if(!x) return;
+  confirmar('Excluir professor',`Remover ${x.nome}? As turmas vinculadas ficarão sem professor titular.`,()=>{
+    state.professores=state.professores.filter(p=>p.id!==id);
+    state.turmas.forEach(t=>{ if(t.professorId===id) t.professorId=null; });
+    log('prof-','Professor removido: '+x.nome);
+    salvar(); renderTudo(); toast('Professor removido.','warn');
+  });
+}
+
+/* ================= CRUD: TURMAS ================= */
+function abrirModalTurma(id){
+  const x=state.turmas.find(t=>t.id===id)||{};
+  const pOpts='<option value="">— Sem professor —</option>'+state.professores.map(p=>
+    `<option value="${p.id}" ${p.id===x.professorId?'selected':''}>${esc(p.nome)} · ${esc(p.disciplina||'')}</option>`).join('');
+  const turnos=['Manhã','Tarde','Noite'].map(s=>
+    `<option ${s===(x.turno||'Manhã')?'selected':''}>${s}</option>`).join('');
+  abrirModal(id?'Editar turma':'Nova turma',`<div class="form-grade">
+      ${campo('Nome da turma *',`<input name="nome" value="${esc(x.nome||'')}" placeholder="Ex.: 6º Ano A">`)}
+      ${campo('Turno',`<select name="turno">${turnos}</select>`)}
+      ${campo('Sala',`<input name="sala" value="${esc(x.sala||'')}" placeholder="Ex.: Sala 02">`)}
+      ${campo('Professor titular',`<select name="professorId">${pOpts}</select>`)}
+    </div>`, id?'Salvar alterações':'Criar turma', fd=>{
+    const nome=fd.get('nome').trim();
+    if(!nome){ toast('Informe o nome da turma.','err'); tremular('nome'); return false; }
+    const dados={nome,turno:fd.get('turno'),sala:(fd.get('sala')||'').trim(),professorId:fd.get('professorId')||null};
+    if(id){ Object.assign(x,dados); log('turma~','Turma atualizada: '+nome); toast('Turma atualizada com sucesso.'); }
+    else{ state.turmas.push({id:uid(),...dados}); log('turma+','Turma criada: '+nome); toast('Turma criada com sucesso.'); }
+    salvar(); renderTudo();
+  });
+}
+function excluirTurma(id){
+  const x=state.turmas.find(t=>t.id===id); if(!x) return;
+  const qtd=state.alunos.filter(a=>a.turmaId===id).length;
+  confirmar('Excluir turma',`Excluir ${x.nome}? ${qtd?qtd+' aluno(s) ficarão sem turma.':'Nenhum aluno será afetado.'}`,()=>{
+    state.alunos.forEach(a=>{ if(a.turmaId===id) a.turmaId=null; });
+    state.turmas=state.turmas.filter(t=>t.id!==id);
+    log('turma-','Turma excluída: '+x.nome);
+    salvar(); renderTudo(); toast('Turma excluída.','warn');
+  });
+}
+
+/* ================= ESCOLA / BACKUP ================= */
+$('#formEscola').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, nome=f.elements.nome.value.trim();
+  if(!nome){ toast('Informe o nome da escola.','err'); return; }
+  state.escola={nome,lema:f.elements.lema.value.trim(),ano:f.elements.ano.value.trim(),
+    telefone:f.elements.telefone.value.trim(),email:f.elements.email.value.trim(),
+    endereco:f.elements.endereco.value.trim()};
+  log('escola','Dados da escola atualizados');
+  salvar(); renderEscola(); toast('Dados da escola salvos.');
+});
+function exportarDados(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='gestao-escolar-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  log('dados','Backup exportado'); salvar(); toast('Backup exportado.');
+}
+$('#importarArquivo').addEventListener('change',e=>{
+  const ar=e.target.files[0]; if(!ar) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.escola||!Array.isArray(d.alunos)||!Array.isArray(d.professores)||!Array.isArray(d.turmas)) throw 0;
+      state={escola:d.escola,professores:d.professores,alunos:d.alunos,turmas:d.turmas,
+        atividades:[{id:uid(),tipo:'dados',texto:'Backup importado',data:Date.now()}]};
+      salvar(); renderTudo(); toast('Backup importado com sucesso.');
+    }catch(err){ toast('Arquivo de backup inválido.','err'); }
+  };
+  r.readAsText(ar); e.target.value='';
+});
+function restaurarDemo(){
+  confirmar('Restaurar demonstração','Os dados atuais serão substituídos pelos dados de exemplo.',()=>{
+    state=seed(); salvar(); renderTudo(); toast('Dados de demonstração restaurados.','warn');
+  });
+}
+function limparRegistros(){
+  confirmar('Limpar registros','Todos os alunos, professores e turmas serão apagados. Os dados da escola serão mantidos.',()=>{
+    state.professores=[]; state.alunos=[]; state.turmas=[];
+    log('dados','Registros apagados'); salvar(); renderTudo(); toast('Registros apagados.','warn');
+  });
+}
+
+/* ================= NAVEGAÇÃO ================= */
+const titulos={dashboard:'Painel geral',alunos:'Alunos',professores:'Professores',turmas:'Turmas',escola:'Escola'};
+const acaoPagina={
+  dashboard:['Novo aluno',()=>abrirModalAluno()],
+  alunos:['Novo aluno',()=>abrirModalAluno()],
+  professores:['Novo professor',()=>abrirModalProfessor()],
+  turmas:['Nova turma',()=>abrirModalTurma()],
+  escola:null
+};
+let paginaAtual='dashboard';
+const renderPagina={dashboard:renderDashboard,alunos:renderAlunos,professores:renderProfessores,turmas:renderTurmas,escola:renderEscola};
+function irPara(p){
+  paginaAtual=p;
+  $$('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
+  $$('.pagina').forEach(s=>s.classList.toggle('ativa',s.id==='pg-'+p));
+  $('#tituloPagina').textContent=titulos[p];
+  const ac=acaoPagina[p], bt=$('#acaoRapida');
+  bt.classList.toggle('oculto',!ac);
+  if(ac) $('#acaoRapidaTxt').textContent=ac[0];
+  renderPagina[p]();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function acaoRapida(){ const ac=acaoPagina[paginaAtual]; if(ac) ac[1](); }
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>irPara(b.dataset.go)));
+
+/* ================= EVENTOS DE LISTA ================= */
+$('#buscaAluno').addEventListener('input',renderAlunos);
+$('#buscaProf').addEventListener('input',renderProfessores);
+$('#chipsStatus').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  filtroStatus=c.dataset.st;
+  $$('#chipsStatus .chip').forEach(x=>x.classList.toggle('on',x===c));
+  renderAlunos();
+});
+
+/* ================= INICIALIZAÇÃO ================= */
+$$('[data-ico]').forEach(el=>{ el.innerHTML=ico[el.dataset.ico]||''; });
+(function(){
+  let dh=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  $('#dataHoje').textContent=dh.charAt(0).toUpperCase()+dh.slice(1);
+})();
+renderTudo();
+</script>
+</body>
+</html>
